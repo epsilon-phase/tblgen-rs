@@ -75,8 +75,13 @@ private:
 };
 
 struct RecordMapIterator {
+#if LLVM_VERSION_MAJOR >= 24
+  const llvm::Record *const *it;
+  const llvm::Record *const *end;
+#else
   RecordMap::const_iterator it;
   RecordMap::const_iterator end;
+#endif
 };
 
 } // namespace ctablegen

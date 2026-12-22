@@ -20,18 +20,32 @@ void tableGenRecordKeeperFree(TableGenRecordKeeperRef rk_ref) {
 
 TableGenRecordKeeperIteratorRef
 tableGenRecordKeeperGetFirstClass(TableGenRecordKeeperRef rk_ref) {
+#if LLVM_VERSION_MAJOR >= 24
+  auto classes = unwrap(rk_ref)->getClasses();
+  if (classes.empty())
+    return nullptr;
+  return wrap(new ctablegen::RecordMapIterator{classes.begin(), classes.end()});
+#else
   auto &classes = unwrap(rk_ref)->getClasses();
   if (classes.begin() == classes.end())
     return nullptr;
   return wrap(new ctablegen::RecordMapIterator{classes.begin(), classes.end()});
+#endif
 }
 
 TableGenRecordKeeperIteratorRef
 tableGenRecordKeeperGetFirstDef(TableGenRecordKeeperRef rk_ref) {
+#if LLVM_VERSION_MAJOR >= 24
+  auto defs = unwrap(rk_ref)->getDefs();
+  if (defs.empty())
+    return nullptr;
+  return wrap(new ctablegen::RecordMapIterator{defs.begin(), defs.end()});
+#else
   auto &defs = unwrap(rk_ref)->getDefs();
   if (defs.begin() == defs.end())
     return nullptr;
   return wrap(new ctablegen::RecordMapIterator{defs.begin(), defs.end()});
+#endif
 }
 
 void tableGenRecordKeeperGetNextClass(TableGenRecordKeeperIteratorRef *item) {
@@ -63,23 +77,40 @@ tableGenRecordKeeperIteratorClone(TableGenRecordKeeperIteratorRef item) {
 
 TableGenStringRef
 tableGenRecordKeeperItemGetName(TableGenRecordKeeperIteratorRef item) {
+#if LLVM_VERSION_MAJOR >= 24
+  auto s = (*unwrap(item)->it)->getName();
+#else
   auto &s = unwrap(item)->it->first;
+#endif
   return TableGenStringRef{.data = s.data(), .len = s.size()};
 }
 
 TableGenRecordRef
 tableGenRecordKeeperItemGetRecord(TableGenRecordKeeperIteratorRef item) {
+#if LLVM_VERSION_MAJOR >= 24
+  return wrap(const_cast<Record *>(*unwrap(item)->it));
+#else
   return wrap(unwrap(item)->it->second.get());
+#endif
 }
 
 TableGenRecordMapRef
 tableGenRecordKeeperGetClasses(TableGenRecordKeeperRef rk_ref) {
+#if LLVM_VERSION_MAJOR >= 24
+  // LLVM 24 returns an ArrayRef here, not a map; the Rust bindings do not expose it.
+  return nullptr;
+#else
   return wrap(&unwrap(rk_ref)->getClasses());
+#endif
 }
 
 TableGenRecordMapRef
 tableGenRecordKeeperGetDefs(TableGenRecordKeeperRef rk_ref) {
+#if LLVM_VERSION_MAJOR >= 24
+  return nullptr;
+#else
   return wrap(&unwrap(rk_ref)->getDefs());
+#endif
 }
 
 TableGenRecordRef tableGenRecordKeeperGetClass(TableGenRecordKeeperRef rk_ref,

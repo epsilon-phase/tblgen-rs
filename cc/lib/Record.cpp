@@ -89,7 +89,7 @@ TableGenStringRef tableGenRecordGetTemplateArgName(TableGenRecordRef record_ref,
   auto args = unwrap(record_ref)->getTemplateArgs();
   if (index >= args.size())
     return TableGenStringRef{.data = nullptr, .len = 0};
-  auto name = dyn_cast<StringInit>(args[index]);
+  auto *name = dyn_cast<StringInit>(args[index].getNameInit());
   if (!name)
     return TableGenStringRef{.data = nullptr, .len = 0};
   auto val = name->getValue();
